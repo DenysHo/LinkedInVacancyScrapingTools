@@ -4,14 +4,20 @@ import org.apache.poi.common.usermodel.HyperlinkType;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
-import java.util.Scanner;
 
 public class ExcelWriter {
+
+    private static final Logger logger = LoggerFactory.getLogger(ExcelWriter.class);
 
     private final List<List<String>> data;
     private final List<String> headers;
@@ -19,11 +25,12 @@ public class ExcelWriter {
     private int row;
     private final String sheetName;
 
-    private static Workbook workbook;
-    private static CreationHelper creationHelper;
-    private static CellStyle headerStyle;
-    private static CellStyle linkStyle;
-    private static CellStyle style;
+    // instance fields: static ones were shared between concurrent writes
+    private Workbook workbook;
+    private CreationHelper creationHelper;
+    private CellStyle headerStyle;
+    private CellStyle linkStyle;
+    private CellStyle style;
 
 
     public ExcelWriter(List<List<String>> data, List<String> headers, String path, String sheetName) {
@@ -56,6 +63,10 @@ public class ExcelWriter {
         File file = new File(path);
         Sheet sheet;
         try {
+            Path parent = file.toPath().toAbsolutePath().getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
             if (file.exists()) {
                 try (FileInputStream fis = new FileInputStream(file)) {
                     workbook = new XSSFWorkbook(fis);
@@ -112,16 +123,36 @@ public class ExcelWriter {
         sheet.setColumnWidth(5, 100 * 256);
     }
 
+    /**
+     * If the file cannot be written (e.g. it is open in Excel), the data is saved next to it with a suffix
+     * instead of waiting for Enter in the console (that blocked the HTTP request forever).
+     */
     private void saveFile() {
-        try (FileOutputStream fileOut = new FileOutputStream(path)) {
-            workbook.write(fileOut);
-            workbook.close();
-        } catch (IOException e) {
-            System.out.println("The file is already open. Please close the file and press Enter to continue...");
-            Scanner scanner = new Scanner(System.in);
-            scanner.nextLine(); // Waiting for input from the user
+        try {
+            if (!tryWrite(path)) {
+                String fallbackPath = path.replaceFirst("(\\.xlsx)?$", "-" + System.currentTimeMillis() + ".xlsx");
+                logger.warn("Could not write {} (is it open in Excel?), writing {} instead", path, fallbackPath);
+                if (!tryWrite(fallbackPath)) {
+                    throw new IllegalStateException("Could not write the Excel file " + path + " or " + fallbackPath);
+                }
+            }
+        } finally {
+            try {
+                workbook.close();
+            } catch (IOException e) {
+                logger.debug("Could not close the workbook", e);
+            }
+        }
+    }
 
-            saveFile();
+    private boolean tryWrite(String filePath) {
+        try (FileOutputStream fileOut = new FileOutputStream(filePath)) {
+            workbook.write(fileOut);
+            logger.info("Excel file written: {}", filePath);
+            return true;
+        } catch (IOException e) {
+            logger.warn("Writing {} failed: {}", filePath, e.getMessage());
+            return false;
         }
     }
 }

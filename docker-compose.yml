@@ -1,4 +1,3 @@
-version: '3.8'
 services:
   db:
     image: mysql:8.0
@@ -32,6 +31,19 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/vacancyscanner
       SPRING_DATASOURCE_USERNAME: user
       SPRING_DATASOURCE_PASSWORD: userpassword
+      SPRING_FLYWAY_ENABLED: "true"
+      # set them in a .env file next to docker-compose.yml (not committed)
+      LINKEDIN_USER_LOGIN: ${LINKEDIN_USER_LOGIN}
+      LINKEDIN_USER_PASSWORD: ${LINKEDIN_USER_PASSWORD}
+      SCANNER_HEADLESS: "true"
+      SCANNER_CHROME_PROFILE_DIR: /app/chrome-profile
+    # Chrome needs more shared memory than the Docker default of 64 MB
+    shm_size: "2gb"
+    volumes:
+      - ./excel:/app/excel
+      - ./scan-failures:/app/scan-failures
+      - chrome_profile:/app/chrome-profile
 
 volumes:
   mysql_data:
+  chrome_profile:

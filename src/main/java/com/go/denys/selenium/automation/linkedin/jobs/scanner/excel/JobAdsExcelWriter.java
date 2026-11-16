@@ -2,6 +2,7 @@ package com.go.denys.selenium.automation.linkedin.jobs.scanner.excel;
 
 import com.go.denys.selenium.automation.linkedin.jobs.scanner.dto.JobAd;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -11,7 +12,7 @@ public class JobAdsExcelWriter {
 
     private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH-mm");
     private static final List<String> headers;
-    public static final String PATH = "\\%s.xlsx";
+    public static final String FILE_NAME = "%s.xlsx";
 
     static {
         headers = new ArrayList<>();
@@ -30,7 +31,8 @@ public class JobAdsExcelWriter {
         LocalDateTime now = LocalDateTime.now();
 
         String formattedDateTime = now.format(FORMATTER);
-        String path = String.format(folder + PATH, formattedDateTime);
+        // Path.resolve uses the separator of the current OS (the old "\\" only worked on Windows)
+        String path = Path.of(folder).resolve(String.format(FILE_NAME, formattedDateTime)).toString();
 
         ExcelWriter writer = new ExcelWriter(data, headers, path, "new ads");
         writer.write();

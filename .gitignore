@@ -42,3 +42,9 @@ Thumbs.db
 Thumbs.db
 /HELP.md
 /src/main/resources/application.properties
+
+# Scanner output
+/scan-failures/
+/excel/
+/chrome-profile/
+.env

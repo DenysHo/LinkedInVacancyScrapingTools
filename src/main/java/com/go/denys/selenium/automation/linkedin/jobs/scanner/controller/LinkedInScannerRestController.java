@@ -6,6 +6,7 @@ import com.go.denys.selenium.automation.linkedin.jobs.scanner.dto.requests.Liked
 import com.go.denys.selenium.automation.linkedin.jobs.scanner.dto.responses.LinkedInResponse;
 import com.go.denys.selenium.automation.linkedin.jobs.scanner.service.scanner.LinkedInScannerService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,31 +27,25 @@ public class LinkedInScannerRestController {
 
     @PostMapping("/scan")
     public ResponseEntity<LinkedInResponse> scan(@RequestBody LikedInRequest request) {
-        ScanResult<JobAd> result;
-
-        //todo ex handler
-        try {
-            result = scannerService.scan(request.getFilter());
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        // errors are handled by GlobalExceptionHandler
+        ScanResult<JobAd> result = scannerService.scan(request.getFilter());
 
         LinkedInResponse response = LinkedInResponse.builder()
                 .ads(result.getAds())
                 .adsAfterFilter(result.getAdsAfterFilter())
-                .adsFound(result.getAdsFound()).build();
+                .adsFound(result.getAdsFound())
+                .adsShowed(result.getAdsOnSite()).build();
 
         return new ResponseEntity<>(response, HttpStatus.OK);
 
     }
 
+    /** Comma separated list in application.properties: vacancies=Java Developer,Spring Boot Developer */
+    @Value("${vacancies:Java Developer,Spring Boot Developer,React Developer}")
+    private List<String> vacancies;
+
     @GetMapping("/vacancies")
     public List<String> getVacancies() {
-
-        return List.of(
-                "Java Developer",
-                "Spring Boot Developer",
-                "React Developer"
-        );
+        return vacancies;
     }
 }

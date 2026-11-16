@@ -16,5 +16,6 @@ public abstract class Response<A extends JobAd> {
     private List<A> ads;
     private int adsFound;
     private int adsAfterFilter;
+    /** Number of ads the site itself reports for the search ("99+ results" -> 99), 0 if unknown. */
     private int adsShowed;
 }

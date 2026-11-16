@@ -38,7 +38,7 @@ public class JobAd {
         this.url = url;
     }
 
-    public JobAd(long id, String title, String description, String sap, String url, String location) {
+    public JobAd(long id, String title, String description, String firmaName, String url, String location) {
         this.id = id + "";
         this.title = title;
         this.description = description;

@@ -6,22 +6,21 @@ import com.cybozu.labs.langdetect.LangDetectException;
 import com.cybozu.labs.langdetect.Language;
 import com.go.denys.selenium.automation.linkedin.jobs.scanner.dto.JobAd;
 import com.go.denys.selenium.automation.linkedin.jobs.scanner.dto.ScannerFilter;
+import com.go.denys.selenium.automation.linkedin.jobs.scanner.enums.Profile;
 import com.go.denys.selenium.automation.linkedin.jobs.scanner.service.db.JobAdHistoryService;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.go.denys.selenium.automation.linkedin.jobs.scanner.enums.JobLevel.*;
-import static com.go.denys.selenium.automation.linkedin.jobs.scanner.enums.Profile.*;
 
 @Service
 @Data
@@ -30,8 +29,6 @@ public class JobAdFilter<F extends ScannerFilter, A extends JobAd> {
 
     private static final Logger logger = LoggerFactory.getLogger(JobAdFilter.class);
 
-    @Value("${profiles.path}")
-    private static String profilesPath;
     private JobAdHistoryService jobAdHistoryService;
     protected int adsCountForLogging;
 
@@ -45,7 +42,7 @@ public class JobAdFilter<F extends ScannerFilter, A extends JobAd> {
         List<A> result = filterPosition(jobs);
         logFilter("Position", result.size());
         result = filterLanguagesDescriptionJobs(result, filter);
-        logFilter("German", result.size());
+        logFilter("Language", result.size());
         result = filterDescription(result);
         logFilter("Description", result.size());
         if (filter.isUniqueness()) {
@@ -73,15 +70,16 @@ public class JobAdFilter<F extends ScannerFilter, A extends JobAd> {
         return result;
     }
 
+    /** Keeps the first ad per url, in the original order (the HashMap used before shuffled the ads). */
     private List<A> filterDuplicates(List<A> result) {
-        result = result.stream()
+        return result.stream()
                 .collect(Collectors.toMap(
                         JobAd::getUrl,  // use field Url as a key
                         obj -> obj,
-                        (existing, replacement) -> existing))
+                        (existing, replacement) -> existing,
+                        LinkedHashMap::new))
                 .values()
                 .stream().toList();
-        return result;
     }
 
     private List<A> filterDescription(List<A> result) {
@@ -127,43 +125,55 @@ public class JobAdFilter<F extends ScannerFilter, A extends JobAd> {
         }).toList();
     }
 
-    //todo rewrite
+    /** A language counts as present in the description from this probability. */
+    static final double LANGUAGE_MIN_PROBABILITY = 0.2;
+    /** Descriptions with a noticeable French part are always skipped. */
+    static final double FRENCH_MAX_PROBABILITY = 0.3;
+
+    /**
+     * Keeps an ad if its description is written (at least partly) in one of the languages of {@code filter.profiles}.
+     * Without profiles or without a description every ad is kept. Ads with a French part are skipped.
+     * <p>
+     * Before: DE in profiles was ignored (only en/ru/uk were checked) and a detection error was logged as info.
+     */
     public List<A> filterLanguagesDescriptionJobs(List<A> jobs, F filter) {
+        if (filter.getProfiles() == null || filter.getProfiles().isEmpty()) {
+            return jobs;
+        }
+        Set<String> allowedLanguages = filter.getProfiles().stream()
+                .map(Profile::getCode)
+                .collect(Collectors.toSet());
+
         return jobs.stream()
-                .filter(job -> {
-                    try {
-                        if (job.getDescription() == null || job.getDescription().isEmpty() || filter.getProfiles().isEmpty()) {
-                            return true;
-                        }
-                        Detector detector = DetectorFactory.create();
-                        detector.append(job.getDescription());
-
-                        List<Language> languages = detector.getProbabilities();
-
-                        Map<String, Boolean> languageChecks = new HashMap<>();
-                        languageChecks.put("en", filter.getProfiles().contains(EN));
-                        languageChecks.put("ru", filter.getProfiles().contains(RU));
-                        languageChecks.put("uk", filter.getProfiles().contains(UK));
-
-                        boolean containsFr = languages.stream()
-                                .anyMatch(lang -> lang.lang.equals("fr") && lang.prob > 0.3);
-
-                        boolean anyMatch = languageChecks.entrySet().stream()
-                                .anyMatch(entry -> entry.getValue() &&
-                                        languages.stream()
-                                                .anyMatch(lang -> lang.lang.equals(entry.getKey()) && lang.prob > 0.2));
-
-                        if (containsFr) {
-                            return false;
-                        }
-
-                        return anyMatch;
-
-                    } catch (LangDetectException e) {
-                        logger.info("An error occurred: {}", e.getMessage(), e);
-                    }
-                    return true;
-                })
+                .filter(job -> isInAllowedLanguage(job, allowedLanguages))
                 .collect(Collectors.toList());
+    }
+
+    private boolean isInAllowedLanguage(A job, Set<String> allowedLanguages) {
+        if (job.getDescription() == null || job.getDescription().isBlank()) {
+            return true;
+        }
+        try {
+            Detector detector = DetectorFactory.create();
+            detector.append(job.getDescription());
+            List<Language> languages = detector.getProbabilities();
+
+            boolean containsFrench = languages.stream()
+                    .anyMatch(lang -> lang.lang.equals("fr") && lang.prob > FRENCH_MAX_PROBABILITY);
+            if (containsFrench) {
+                logger.debug("Filtered {} by language: French", job.getId());
+                return false;
+            }
+
+            boolean allowed = languages.stream()
+                    .anyMatch(lang -> allowedLanguages.contains(lang.lang) && lang.prob > LANGUAGE_MIN_PROBABILITY);
+            if (!allowed) {
+                logger.debug("Filtered {} by language: {}", job.getId(), languages);
+            }
+            return allowed;
+        } catch (LangDetectException e) {
+            logger.warn("Language detection failed for {}, ad is kept: {}", job.getId(), e.getMessage());
+            return true;
+        }
     }
 }
