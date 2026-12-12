@@ -48,9 +48,60 @@ class JobAdFilterTest {
                 ad("2", "Developer", "We are looking for a Python developer with Django experience and good communication."),
                 ad("3", "Developer", "Java developer wanted, fluent German is required for daily work with customers."),
                 ad("4", "Developer", "")
-        ), filter());
+        ), javaFilter());
 
         assertThat(result).extracting(JobAd::getId).containsExactly("1", "4");
+    }
+
+    @Test
+    void withoutRequiredWordsNonJavaAdsAreKept() {
+        // before: java/spring was hard coded, so an "IT Support" search returned nothing
+        List<JobAd> result = jobAdFilter.filter(List.of(
+                ad("1", "IT Support Specialist", "We are looking for an IT support specialist for our office: Windows, Office 365, hardware and networks."),
+                ad("2", "Java Developer", EN_JAVA)
+        ), filter());
+
+        assertThat(result).extracting(JobAd::getId).containsExactly("1", "2");
+    }
+
+    @Test
+    void requiredWordsAreWholeWordsInTitleOrDescription() {
+        LinkedInScannerFilter filter = filter();
+        filter.setRequiredWords(List.of("java", "IT Support"));
+
+        List<JobAd> result = jobAdFilter.filter(List.of(
+                ad("1", "Frontend Developer", "We build web apps with JavaScript, TypeScript and React for our customers."),
+                ad("2", "Backend Developer", "Our stack is Java/Spring Boot and PostgreSQL, deployed on Kubernetes in the cloud."),
+                ad("3", "IT Support (m/w/d)", "Helpdesk, Windows clients, Microsoft 365 administration and hardware for 200 users."),
+                ad("4", "Python Developer", "We are looking for a Python developer with Django experience and good communication."),
+                ad("5", "Developer", "")
+        ), filter);
+
+        assertThat(result).extracting(JobAd::getId).containsExactly("2", "3", "5");
+    }
+
+    @Test
+    void excludedTitleWordsAndSeniorSwitch() {
+        LinkedInScannerFilter filter = filter();
+        filter.setExcludedTitleWords(List.of("Werkstudent"));
+        filter.setSkipSeniorPositions(false);
+
+        List<JobAd> result = jobAdFilter.filter(List.of(
+                ad("1", "Werkstudent IT Support", EN_JAVA),
+                ad("2", "Senior Java Developer", EN_JAVA)
+        ), filter);
+
+        assertThat(result).extracting(JobAd::getId).containsExactly("2");
+    }
+
+    @Test
+    void germanRequiredCanBeAllowed() {
+        LinkedInScannerFilter filter = filter();
+        filter.setSkipGermanRequired(false);
+        String desc = "IT support specialist wanted, fluent German is required for daily work with customers.";
+
+        assertThat(jobAdFilter.filter(List.of(ad("1", "IT Support", desc)), filter)).hasSize(1);
+        assertThat(jobAdFilter.filter(List.of(ad("1", "IT Support", desc)), filter())).isEmpty();
     }
 
     @Test
@@ -82,6 +133,28 @@ class JobAdFilterTest {
 
         assertThat(jobAdFilter.filterLanguagesDescriptionJobs(ads, filter()))
                 .extracting(JobAd::getId).containsExactly("en", "de", "fr", "empty");
+    }
+
+    @Test
+    void searchUrlTurnsFiltersOffExceptDuplicates() {
+        LinkedInScannerFilter filter = javaFilter();
+        filter.setSearchUrl("https://www.linkedin.com/jobs/search-results/?keywords=Entwickler");
+        List<JobAd> ads = List.of(
+                ad("1", "Senior Entwickler", "Wir suchen einen Entwickler, sehr gute Deutschkenntnisse in German erforderlich."),
+                ad("2", "Python Developer", "We are looking for a Python developer with Django experience and good communication."),
+                ad("dup", "Python Developer", "", "https://www.linkedin.com/jobs/view/2/"));
+
+        assertThat(jobAdFilter.filter(ads, filter)).extracting(JobAd::getId).containsExactly("1", "2");
+
+        // filters on: senior + German and non-Java are dropped, the ad without a description is kept
+        filter.setApplyFilters(true);
+        assertThat(jobAdFilter.filter(ads, filter)).extracting(JobAd::getId).containsExactly("dup");
+    }
+
+    private static LinkedInScannerFilter javaFilter() {
+        LinkedInScannerFilter filter = filter();
+        filter.setRequiredWords(List.of("java", "spring"));
+        return filter;
     }
 
     private static LinkedInScannerFilter filter(Profile... profiles) {

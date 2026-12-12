@@ -8,6 +8,7 @@ import com.go.denys.selenium.automation.linkedin.jobs.scanner.service.filter.Job
 import com.go.denys.selenium.automation.linkedin.jobs.scanner.web.driver.scanner.BaseScanner;
 import com.go.denys.selenium.automation.linkedin.jobs.scanner.web.driver.scanner.BrowserSettings;
 import com.go.denys.selenium.automation.linkedin.jobs.scanner.web.driver.scanner.LinkedInScanner;
+import com.go.denys.selenium.automation.linkedin.jobs.scanner.web.driver.scanner.LinkedInSearchUrl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -45,6 +46,8 @@ public class LinkedInScannerService extends BaseScannerService<
     public ScanResult<JobAd> scan(LinkedInScannerFilter scannerFilter) {
         scannerFilter.setLinkedInUserLogin(linkedInUserLogin);
         scannerFilter.setLinkedInUserPassword(linkedInUserPassword);
+        // a wrong searchUrl is reported right away (400) instead of after Chrome has started
+        LinkedInSearchUrl.build(scannerFilter);
         return super.scan(scannerFilter);
     }
 
