@@ -69,7 +69,7 @@ public abstract class BaseScannerService<
                 if (scannerFilter.isPrevious()) {
                     jobAdHistoryService.save(new ArrayList<>(ads));
                 }
-                writeExcel(ads);
+                writeExcel(ads, scannerFilter.isDescription());
             }
         }
 
@@ -80,12 +80,12 @@ public abstract class BaseScannerService<
     }
 
     /** The Excel file is an extra: if it cannot be written, the scan result is still returned. */
-    private void writeExcel(List<A> ads) {
+    private void writeExcel(List<A> ads, boolean withDescription) {
         if (!isExcelEnabled()) {
             return;
         }
         try {
-            new JobAdsExcelWriter().write(new ArrayList<>(ads), getFolderForExcelWriter());
+            new JobAdsExcelWriter().write(new ArrayList<>(ads), getFolderForExcelWriter(), withDescription);
         } catch (Exception e) {
             logger.error("Could not write the Excel file to {}: {}", getFolderForExcelWriter(), e.getMessage(), e);
         }

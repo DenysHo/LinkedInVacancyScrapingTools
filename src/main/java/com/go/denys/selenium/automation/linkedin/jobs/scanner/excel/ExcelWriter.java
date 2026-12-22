@@ -31,6 +31,10 @@ public class ExcelWriter {
     private CellStyle headerStyle;
     private CellStyle linkStyle;
     private CellStyle style;
+    /** No wrap: a wrapped description would make every row several screens high. */
+    private CellStyle descriptionStyle;
+    private static final int URL_COLUMN = 5;
+    private static final int DESCRIPTION_COLUMN = 6;
 
 
     public ExcelWriter(List<List<String>> data, List<String> headers, String path, String sheetName) {
@@ -51,6 +55,10 @@ public class ExcelWriter {
 
         style = workbook.createCellStyle();
         style.setWrapText(true);
+
+        descriptionStyle = workbook.createCellStyle();
+        descriptionStyle.setWrapText(false);
+        descriptionStyle.setVerticalAlignment(VerticalAlignment.TOP);
 
         linkStyle = workbook.createCellStyle();
         Font linkFont = workbook.createFont();
@@ -98,7 +106,10 @@ public class ExcelWriter {
                 Cell cell = r.createCell(j);
                 cell.setCellValue(datum.get(j));
                 cell.setCellStyle(style);
-                if (j == 5) {
+                if (j == DESCRIPTION_COLUMN) {
+                    cell.setCellStyle(descriptionStyle);
+                }
+                if (j == URL_COLUMN) {
                     Hyperlink hyperlink = creationHelper.createHyperlink(HyperlinkType.URL);
                     hyperlink.setAddress(datum.get(j));
                     cell.setHyperlink(hyperlink);
@@ -120,7 +131,10 @@ public class ExcelWriter {
         sheet.setColumnWidth(2, 30 * 256);
         sheet.setColumnWidth(3, 10 * 256);
         sheet.setColumnWidth(4, 10 * 256);
-        sheet.setColumnWidth(5, 100 * 256);
+        sheet.setColumnWidth(URL_COLUMN, 100 * 256);
+        if (headers.size() > DESCRIPTION_COLUMN) {
+            sheet.setColumnWidth(DESCRIPTION_COLUMN, 120 * 256);
+        }
     }
 
     /**

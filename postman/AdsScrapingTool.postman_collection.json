@@ -19,10 +19,10 @@
 								"value": "application/json"
 							}
 						],
-						"description": "Paste a search link from the browser address bar into searchUrl. The scanner opens exactly this search (salary, date, remote and other filters of the link stay); keywords/location/geoId/radiusKm/timeRange are ignored. This app's own ad filters are off, only duplicates are removed; set \"applyFilters\": true to turn them on. limit: 0 = all ads, otherwise stop after this many.",
+						"description": "Paste a search link from the browser address bar into searchUrl. The scanner opens exactly this search (salary, date, remote and other filters of the link stay); keywords/location/geoId/radiusKm/timeRange are ignored. This app's own ad filters are off, only duplicates are removed; set \"applyFilters\": true to turn them on. limit: 0 = all ads, otherwise stop after this many. description: true = the Excel file gets a Description column with the job text.",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"searchUrl\": \"https://www.linkedin.com/jobs/search-results/?keywords=Entwickler&origin=JOB_SEARCH_PAGE_LOCATION_SUGGESTION&geoId=101282230&f_SAL=f_SA_id_227001%3A276001%2C277001%24f_SA_id_226001%3A273001%2C274001%2C272015%24f_SA_id_230001%3A295007%2C293002%2C289003%2C275008%2C286006\",\n        \"limit\": 0\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"searchUrl\": \"https://www.linkedin.com/jobs/search-results/?keywords=Entwickler&origin=JOB_SEARCH_PAGE_LOCATION_SUGGESTION&geoId=101282230&f_SAL=f_SA_id_227001%3A276001%2C277001%24f_SA_id_226001%3A273001%2C274001%2C272015%24f_SA_id_230001%3A295007%2C293002%2C289003%2C275008%2C286006\",\n        \"limit\": 0,\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -52,10 +52,10 @@
 								"value": "application/json"
 							}
 						],
-						"description": "Collection variables: keywords, location, geoId, radiusKm (edit them on the collection, Variables tab). geoId: choose the city on linkedin.com, copy geoId=... from the address bar; if geoId is empty, location text is used. radiusKm: kilometers around the city (only for a city, not a country). Ads posted in the last 7 days, f_TPR=r604800. No keyword check in the description.",
+						"description": "Collection variables: keywords, location, geoId, radiusKm (edit them on the collection, Variables tab). geoId: choose the city on linkedin.com, copy geoId=... from the address bar; if geoId is empty, location text is used. radiusKm: kilometers around the city (only for a city, not a country). Ads posted in the last 7 days, f_TPR=r604800. No keyword check in the description. description: true = the Excel file gets a Description column with the job text.",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"{{keywords}}\",\n        \"location\": \"{{location}}\",\n        \"geoId\": \"{{geoId}}\",\n        \"radiusKm\": \"{{radiusKm}}\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": true,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"WEEK\"\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"{{keywords}}\",\n        \"location\": \"{{location}}\",\n        \"geoId\": \"{{geoId}}\",\n        \"radiusKm\": \"{{radiusKm}}\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": true,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"WEEK\",\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -85,10 +85,10 @@
 								"value": "application/json"
 							}
 						],
-						"description": "Collection variables: keywords, location, geoId, radiusKm (edit them on the collection, Variables tab). geoId: choose the city on linkedin.com, copy geoId=... from the address bar; if geoId is empty, location text is used. radiusKm: kilometers around the city (only for a city, not a country). Ads posted in the last 30 days, f_TPR=r2592000. No keyword check in the description.",
+						"description": "Collection variables: keywords, location, geoId, radiusKm (edit them on the collection, Variables tab). geoId: choose the city on linkedin.com, copy geoId=... from the address bar; if geoId is empty, location text is used. radiusKm: kilometers around the city (only for a city, not a country). Ads posted in the last 30 days, f_TPR=r2592000. No keyword check in the description. description: true = the Excel file gets a Description column with the job text.",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"{{keywords}}\",\n        \"location\": \"{{location}}\",\n        \"geoId\": \"{{geoId}}\",\n        \"radiusKm\": \"{{radiusKm}}\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": true,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"MONTH\"\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"{{keywords}}\",\n        \"location\": \"{{location}}\",\n        \"geoId\": \"{{geoId}}\",\n        \"radiusKm\": \"{{radiusKm}}\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": true,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"MONTH\",\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -118,10 +118,10 @@
 								"value": "application/json"
 							}
 						],
-						"description": "Collection variables: keywords, location, geoId, radiusKm (edit them on the collection, Variables tab). geoId: choose the city on linkedin.com, copy geoId=... from the address bar; if geoId is empty, location text is used. radiusKm: kilometers around the city (only for a city, not a country). Java only: requiredWords java/spring (whole word, JavaScript does not count).",
+						"description": "Collection variables: keywords, location, geoId, radiusKm (edit them on the collection, Variables tab). geoId: choose the city on linkedin.com, copy geoId=... from the address bar; if geoId is empty, location text is used. radiusKm: kilometers around the city (only for a city, not a country). Java only: requiredWords java/spring (whole word, JavaScript does not count). description: true = the Excel file gets a Description column with the job text.",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"{{location}}\",\n        \"geoId\": \"{{geoId}}\",\n        \"radiusKm\": \"{{radiusKm}}\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": true,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"WEEK\"\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"{{location}}\",\n        \"geoId\": \"{{geoId}}\",\n        \"radiusKm\": \"{{radiusKm}}\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": true,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"WEEK\",\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -151,10 +151,10 @@
 								"value": "application/json"
 							}
 						],
-						"description": "Collection variables: keywords, location, geoId, radiusKm (edit them on the collection, Variables tab). geoId: choose the city on linkedin.com, copy geoId=... from the address bar; if geoId is empty, location text is used. radiusKm: kilometers around the city (only for a city, not a country). Java only: requiredWords java/spring (whole word, JavaScript does not count).",
+						"description": "Collection variables: keywords, location, geoId, radiusKm (edit them on the collection, Variables tab). geoId: choose the city on linkedin.com, copy geoId=... from the address bar; if geoId is empty, location text is used. radiusKm: kilometers around the city (only for a city, not a country). Java only: requiredWords java/spring (whole word, JavaScript does not count). description: true = the Excel file gets a Description column with the job text.",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"{{location}}\",\n        \"geoId\": \"{{geoId}}\",\n        \"radiusKm\": \"{{radiusKm}}\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": true,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"MONTH\"\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"{{location}}\",\n        \"geoId\": \"{{geoId}}\",\n        \"radiusKm\": \"{{radiusKm}}\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": true,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"MONTH\",\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -184,10 +184,10 @@
 								"value": "application/json"
 							}
 						],
-						"description": "Same search as linkedin.com/jobs/search-results/?keywords=IT%20Support&geoId=105917283&distance=34.175404",
+						"description": "Same search as linkedin.com/jobs/search-results/?keywords=IT%20Support&geoId=105917283&distance=34.175404 description: true = the Excel file gets a Description column with the job text.",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"IT Support\",\n        \"location\": \"\",\n        \"geoId\": \"105917283\",\n        \"radiusKm\": 55,\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": false,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"WEEK\"\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"IT Support\",\n        \"location\": \"\",\n        \"geoId\": \"105917283\",\n        \"radiusKm\": 55,\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": false,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"WEEK\",\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -217,10 +217,10 @@
 								"value": "application/json"
 							}
 						],
-						"description": "Same search as linkedin.com/jobs/search-results/?keywords=IT%20Support&geoId=105917283&distance=34.175404",
+						"description": "Same search as linkedin.com/jobs/search-results/?keywords=IT%20Support&geoId=105917283&distance=34.175404 description: true = the Excel file gets a Description column with the job text.",
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"IT Support\",\n        \"location\": \"\",\n        \"geoId\": \"105917283\",\n        \"radiusKm\": 55,\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": false,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"MONTH\"\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"IT Support\",\n        \"location\": \"\",\n        \"geoId\": \"105917283\",\n        \"radiusKm\": 55,\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [],\n        \"excludedTitleWords\": [],\n        \"skipSeniorPositions\": false,\n        \"skipGermanRequired\": true,\n        \"timeRange\": \"MONTH\",\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -247,7 +247,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Germany\",\n        \"timeRange\": \"DAY\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 5,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ]\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Germany\",\n        \"timeRange\": \"DAY\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 5,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ],\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -263,7 +263,8 @@
 								"linkedin",
 								"scan"
 							]
-						}
+						},
+						"description": "description: true = the Excel file gets a Description column with the job text."
 					},
 					"response": []
 				},
@@ -274,7 +275,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Germany\",\n        \"timeRange\": \"DAY\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 5,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ]\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Germany\",\n        \"timeRange\": \"DAY\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 5,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ],\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -290,7 +291,8 @@
 								"linkedin",
 								"scan"
 							]
-						}
+						},
+						"description": "description: true = the Excel file gets a Description column with the job text."
 					},
 					"response": []
 				},
@@ -301,7 +303,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Germany\",\n        \"timeRange\": \"MONTH\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ]\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Germany\",\n        \"timeRange\": \"MONTH\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ],\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -317,7 +319,8 @@
 								"linkedin",
 								"scan"
 							]
-						}
+						},
+						"description": "description: true = the Excel file gets a Description column with the job text."
 					},
 					"response": []
 				},
@@ -328,7 +331,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Ukraine\",\n        \"timeRange\": \"MONTH\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ]\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Ukraine\",\n        \"timeRange\": \"MONTH\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ],\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -344,7 +347,8 @@
 								"linkedin",
 								"scan"
 							]
-						}
+						},
+						"description": "description: true = the Excel file gets a Description column with the job text."
 					},
 					"response": []
 				},
@@ -355,7 +359,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Germany\",\n        \"timeRange\": \"WEEK\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ]\n    }\n}",
+							"raw": "{\n    \"filter\": {\n        \"keywords\": \"Java Developer\",\n        \"location\": \"Germany\",\n        \"timeRange\": \"WEEK\",\n        \"uniqueness\": true,\n        \"previous\": true,\n        \"limit\": 0,\n        \"profiles\": [\n            \"EN\"\n        ],\n        \"requiredWords\": [\n            \"java\",\n            \"spring\"\n        ],\n        \"description\": false\n    }\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -371,7 +375,8 @@
 								"linkedin",
 								"scan"
 							]
-						}
+						},
+						"description": "description: true = the Excel file gets a Description column with the job text."
 					},
 					"response": []
 				}

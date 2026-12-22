@@ -24,9 +24,20 @@ public class JobAdsExcelWriter {
         headers.add("URL");
     }
 
-    public void write (List<JobAd> ads, String folder) {
+    public static final String DESCRIPTION_HEADER = "Description";
+
+    public void write(List<JobAd> ads, String folder) {
+        write(ads, folder, false);
+    }
+
+    /** withDescription: the job description is added as the last column. */
+    public void write(List<JobAd> ads, String folder, boolean withDescription) {
         JobAdToExcelWritingTransformer transformer = new JobAdToExcelWritingTransformer();
-        List<List<String>> data = transformer.transform(ads);
+        List<List<String>> data = transformer.transform(ads, withDescription);
+        List<String> headers = new ArrayList<>(JobAdsExcelWriter.headers);
+        if (withDescription) {
+            headers.add(DESCRIPTION_HEADER);
+        }
 
         LocalDateTime now = LocalDateTime.now();
 

@@ -46,6 +46,10 @@ public abstract class ScannerFilter {
     @Builder.Default
     private boolean skipGermanRequired = true;
 
+    /** true = the Excel file gets an extra last column "Description" with the full job description. */
+    @Builder.Default
+    private boolean description = false;
+
     /** false = only duplicates are removed, the other ad filters are skipped. */
     public boolean shouldApplyFilters() {
         return true;

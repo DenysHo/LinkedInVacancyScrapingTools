@@ -17,7 +17,7 @@ class LinkedInRequestJsonTest {
         LikedInRequest request = mapper.readValue("""
                 {"filter": {"keywords": "IT Support", "location": "Berlin", "geoId": "105917283", "radiusKm": "55",
                  "timeRange": "MONTH", "requiredWords": ["support"], "excludedTitleWords": ["werkstudent"],
-                 "skipSeniorPositions": false, "skipGermanRequired": false}}""", LikedInRequest.class);
+                 "skipSeniorPositions": false, "skipGermanRequired": false, "description": true}}""", LikedInRequest.class);
 
         LinkedInScannerFilter filter = request.getFilter();
         assertThat(filter.getRadiusKm()).isEqualTo(55.0);
@@ -27,6 +27,7 @@ class LinkedInRequestJsonTest {
         assertThat(filter.getExcludedTitleWords()).containsExactly("werkstudent");
         assertThat(filter.isSkipSeniorPositions()).isFalse();
         assertThat(filter.isSkipGermanRequired()).isFalse();
+        assertThat(filter.isDescription()).isTrue();
     }
 
     @Test
@@ -40,5 +41,6 @@ class LinkedInRequestJsonTest {
         assertThat(filter.isSkipSeniorPositions()).isTrue();
         assertThat(filter.isSkipGermanRequired()).isTrue();
         assertThat(filter.getTimeRange()).isEqualTo(TimeRangeSelector.DAY);
+        assertThat(filter.isDescription()).isFalse();
     }
 }
